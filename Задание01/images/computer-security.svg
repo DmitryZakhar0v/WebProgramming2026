@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="240" viewBox="0 0 780 240">
+  <title>Монитор со щитом</title>
+  <rect x="1" y="1" width="778" height="238" fill="#e2e9df" stroke="#bccbc1"/>
+  <g stroke="#47705e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="306" y="55" width="168" height="107" rx="8" fill="#f3f6f1"/>
+    <path d="M390 162v22m-33 0h66" fill="none"/>
+    <path d="M390 76c10 6 20 9 29 10v19c0 15-11 28-29 37-18-9-29-22-29-37V86c9-1 19-4 29-10Z" fill="#d0dfd6"/>
+  </g>
+</svg>
