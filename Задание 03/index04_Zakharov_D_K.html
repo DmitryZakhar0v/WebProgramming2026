@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Пошаговый ввод адреса</title>
+</head>
+<body style="margin:0; color:#20332d; background:#edf2ee; font:16px/1.5 system-ui,sans-serif">
+  <main id="app"
+        style="box-sizing:border-box; max-width:42rem; margin:0 auto; padding:1.75rem 1rem 2.5rem">
+    <h1 style="margin:0 0 1rem;font-size:1.65rem">Пошаговый ввод адреса</h1>
+    <div style="background:#fff; border:1px solid #becbc1; border-radius:8px; padding:1rem">
+      <p style="margin-top:0">
+        Чтобы перейти к следующему полю, нажмите Tab или щёлкните вне поля.
+      </p>
+      <p>Поле {{ activeIndex + 1 }} из {{ addressFields.length }}</p>
+      <label for="address-field" style="display:block;margin-bottom:.3rem">
+        {{ activeField.label }}
+      </label>
+      <input id="address-field" type="text" autocomplete="off"
+             v-model.trim="address[activeField.key]"
+             v-on:blur="advanceField"
+             style="box-sizing:border-box;width:100%;font:inherit;padding:.45rem">
+      <label style="display:block;margin-top:1rem">
+        <input type="checkbox" v-model="showAddress">
+        Показать адрес
+      </label>
+      <template v-if="showAddress">
+        <hr>
+        <p id="address-preview" style="overflow-wrap:anywhere">
+          {{ printable('postcode') }}, г. {{ printable('city') }},
+          ул. {{ printable('street') }}, подъезд {{ printable('entrance') }},
+          этаж {{ printable('floor') }}, кв. {{ printable('flat') }},
+          домофон {{ printable('intercom') }}
+        </p>
+      </template>
+    </div>
+  </main>
+
+  <script src="vue.global.js"></script>
+  <script>
+    Vue.createApp({
+      data() {
+        return {
+          activeIndex: 0,
+          showAddress: false,
+          addressFields: [
+            { key: 'postcode', label: 'Почтовый индекс' },
+            { key: 'city', label: 'Город' },
+            { key: 'street', label: 'Улица' },
+            { key: 'entrance', label: 'Подъезд' },
+            { key: 'floor', label: 'Этаж' },
+            { key: 'flat', label: 'Квартира' },
+            { key: 'intercom', label: 'Домофон' }
+          ],
+          address: {
+            postcode: '', city: '', street: '', entrance: '',
+            floor: '', flat: '', intercom: ''
+          }
+        };
+      },
+      computed: {
+        activeField() {
+          return this.addressFields[this.activeIndex];
+        }
+      },
+      methods: {
+        advanceField() {
+          this.activeIndex = (this.activeIndex + 1) % this.addressFields.length;
+        },
+        printable(key) {
+          return this.address[key] || '–';
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Логотип Vue.js</title>
+</head>
+<body style="margin:0; color:#20332d; background:#edf2ee; font:16px/1.5 system-ui,sans-serif">
+  <main id="app"
+        style="box-sizing:border-box; max-width:42rem; margin:0 auto; padding:1.75rem 1rem 2.5rem">
+    <h1 style="margin:0 0 1rem;font-size:1.65rem">Логотип Vue.js</h1>
+    <div style="background:#fff; border:1px solid #becbc1; border-radius:8px; padding:1rem">
+      <input v-bind:type="inputType" v-bind:src="logoSource"
+             v-bind:height="logoHeight" v-bind:style="logoStyle"
+             alt="Логотип Vue.js">
+    </div>
+  </main>
+
+  <script src="vue.global.js"></script>
+  <script>
+    Vue.createApp({
+      data() {
+        return {
+          inputType: 'image',
+          logoSource: './vue-logo.png',
+          logoHeight: 100,
+          logoStyle: { border: '5px dashed black' }
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>

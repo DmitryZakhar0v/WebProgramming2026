@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Проверка веб-страницы</title>
+</head>
+<body style="margin:0; color:#20332d; background:#edf2ee; font:16px/1.5 system-ui,sans-serif">
+  <main id="app"
+        style="box-sizing:border-box; max-width:42rem; margin:0 auto; padding:1.75rem 1rem 2.5rem">
+    <h1 style="margin:0 0 1rem;font-size:1.65rem">Проверка веб-страницы</h1>
+    <section style="background:#fff; border:1px solid #becbc1; border-radius:8px; padding:1rem">
+      <ul v-bind:style="{ listStyleType: markers[markerIndex] }"
+          style="margin-top:0;padding-inline-start:1.5rem">
+        <li>Открыть страницу в браузере</li>
+        <li>Проверить заголовок вкладки</li>
+        <li>Проверить подписи элементов</li>
+        <li>Перейти по ссылкам</li>
+        <li>Проверить загрузку изображений</li>
+        <li>Попробовать кнопки с клавиатуры</li>
+        <li>Открыть страницу в узком окне</li>
+        <li>Посмотреть сообщения в консоли</li>
+        <li>Проверить запуск без интернета</li>
+        <li>Сохранить итоговые файлы</li>
+      </ul>
+      <button type="button" v-on:click="nextMarker"
+              style="font:inherit; padding:.45rem .8rem; cursor:pointer; border:1px solid #285745; border-radius:4px; background:#e2eee7; color:#20332d">
+        Сменить маркер
+      </button>
+      <p role="status" style="margin:.75rem 0 0">
+        Маркер — {{ markerNames[markerIndex] }}
+      </p>
+    </section>
+  </main>
+
+  <script src="vue.global.js"></script>
+  <script>
+    Vue.createApp({
+      data() {
+        return {
+          markerIndex: 0,
+          markers: ['disc', 'circle', 'square'],
+          markerNames: ['диск', 'круг', 'квадрат']
+        };
+      },
+      methods: {
+        nextMarker() {
+          this.markerIndex = (this.markerIndex + 1) % this.markers.length;
+        }
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
