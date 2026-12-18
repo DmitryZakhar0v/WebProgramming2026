@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Счётчик с интервалом 3 секунды</title>
+  <style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #edf2ee; color: #23352d;
+         font: 16px/1.5 system-ui, sans-serif; }
+  main { box-sizing: border-box; max-width: 46rem; margin: auto;
+         padding: 1.5rem 1rem 2rem; }
+  h1 { margin: 0 0 .75rem; font-size: 1.75rem; line-height: 1.2; }
+  h2 { font-size: 1.15rem; }
+  p { margin: .5rem 0; }
+  .card { padding: 1rem; background: white; border: 1px solid #becbc1;
+          border-radius: .5rem; }
+  [v-cloak] { display: none; }
+  button { font: inherit; padding: .45rem .8rem; cursor: pointer;
+           background: #e2eee7; border: 1px solid #436754; border-radius: .25rem; }
+  output { display: block; margin-top: .5rem; font-size: 2rem; }
+  ol { margin: 0; padding-left: 1.7rem; }
+  </style>
+</head>
+<body>
+  <main id="app" v-cloak>
+    <h1>Счётчик с интервалом 3 секунды</h1>
+    <section class="card">
+      <button type="button" v-on:click="showCounter = !showCounter">
+        {{ showCounter ? 'Остановить' : 'Запустить' }}
+      </button>
+      <template v-if="showCounter">
+        <cycle-counter v-on:hook-reached="recordHook"></cycle-counter>
+      </template>
+      <p v-show="!showCounter" role="status">Счётчик остановлен.</p>
+    </section>
+    <h2>Журнал хуков</h2>
+    <ol id="hook-log">
+      <li v-for="entry in hookLog" v-bind:key="entry.id">
+        <code>{{ entry.name }}</code><span v-show="entry.count !== null">
+          — {{ entry.count }}
+        </span>
+      </li>
+    </ol>
+  </main>
+
+  <script src="vue.js"></script>
+  <script>
+    Vue.component('cycle-counter', {
+      template: '<output id="counter-value" aria-label="Счётчик">{{ count }}</output>',
+      data() {
+        return { count: 0, timerId: null };
+      },
+      beforeCreate: function () { this.$emit('hook-reached', 'beforeCreate'); },
+      created: function () { this.$emit('hook-reached', 'created'); },
+      beforeMount: function () { this.$emit('hook-reached', 'beforeMount'); },
+      mounted: function () {
+        this.$emit('hook-reached', 'mounted');
+        this.timerId = setInterval(() => { this.count += 1; }, 3000);
+      },
+      beforeUpdate: function () { this.$emit('hook-reached', 'beforeUpdate'); },
+      updated: function () { this.$emit('hook-reached', 'updated', this.count); },
+      beforeDestroy: function () {
+        clearInterval(this.timerId);
+        this.$emit('hook-reached', 'beforeDestroy');
+      },
+      destroyed: function () { this.$emit('hook-reached', 'destroyed'); }
+    });
+
+    new Vue({
+      el: '#app',
+      data: { showCounter: true, hookLog: [], nextEntry: 0 },
+      methods: {
+        recordHook(name, count = null) {
+          this.hookLog.push({ id: this.nextEntry++, name, count });
+          if (this.hookLog.length > 16) this.hookLog.shift();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

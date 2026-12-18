@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Лиса из девяти фрагментов</title>
+  <style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #edf2ee; color: #23352d;
+         font: 16px/1.5 system-ui, sans-serif; }
+  main { box-sizing: border-box; max-width: 46rem; margin: auto;
+         padding: 1.5rem 1rem 2rem; }
+  h1 { margin: 0 0 .75rem; font-size: 1.75rem; line-height: 1.2; }
+  h2 { font-size: 1.15rem; }
+  p { margin: .5rem 0; }
+  .card { padding: 1rem; background: white; border: 1px solid #becbc1;
+          border-radius: .5rem; }
+  [v-cloak] { display: none; }
+  table { width: 100%; max-width: 40rem; border: 0; border-collapse: collapse;
+          border-spacing: 0; table-layout: fixed; }
+  td { width: 33.333333%; padding: 0; border: 0; vertical-align: top; }
+  td img { display: block; width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <main id="app" v-cloak>
+    <h1>Лиса из девяти фрагментов</h1>
+    <table role="presentation" aria-label="Изображение, собранное таблицей 3 на 3">
+      <tbody>
+        <tr v-for="(row, rowIndex) in fragments" v-bind:key="rowIndex">
+          <td v-for="part in row" v-bind:key="part.src">
+            <img v-bind:src="part.src" v-bind:alt="part.alt"
+                 width="186" height="140">
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </main>
+
+  <script src="vue.js"></script>
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        fragments: [
+          [
+            { src: 'images/fragment-1-1.png', alt: '' },
+            { src: 'images/fragment-1-2.png', alt: '' },
+            { src: 'images/fragment-1-3.png', alt: '' }
+          ],
+          [
+            { src: 'images/fragment-2-1.png', alt: '' },
+            { src: 'images/fragment-2-2.png', alt: 'Лиса сидит на опушке' },
+            { src: 'images/fragment-2-3.png', alt: '' }
+          ],
+          [
+            { src: 'images/fragment-3-1.png', alt: '' },
+            { src: 'images/fragment-3-2.png', alt: '' },
+            { src: 'images/fragment-3-3.png', alt: '' }
+          ]
+        ]
+      }
+    });
+  </script>
+</body>
+</html>

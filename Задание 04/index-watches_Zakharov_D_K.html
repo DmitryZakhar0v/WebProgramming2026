@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Расчёт заказа</title>
+  <style>
+  :root { color-scheme: light; }
+  body { margin: 0; background: #edf2ee; color: #23352d;
+         font: 16px/1.5 system-ui, sans-serif; }
+  main { box-sizing: border-box; max-width: 46rem; margin: auto;
+         padding: 1.5rem 1rem 2rem; }
+  h1 { margin: 0 0 .75rem; font-size: 1.75rem; line-height: 1.2; }
+  h2 { font-size: 1.15rem; }
+  p { margin: .5rem 0; }
+  .card { padding: 1rem; background: white; border: 1px solid #becbc1;
+          border-radius: .5rem; }
+  [v-cloak] { display: none; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .4rem; border-bottom: 1px solid #dce5dd; text-align: left; }
+  input { box-sizing: border-box; width: 100%; min-width: 4.5rem;
+          padding: .35rem; font: inherit; }
+  td:first-child { width: 50%; min-width: 9.5rem; }
+  input[type="number"] { max-width: 9rem; }
+  .summary { margin-top: 1rem; overflow-wrap: anywhere; }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; }
+  dd { margin: 0; text-align: right; }
+  progress { display: block; width: 100%; height: .9rem; accent-color: #35644f; }
+  </style>
+</head>
+<body>
+  <main id="app" v-cloak>
+    <h1>Расчёт заказа</h1>
+    <div class="card scroll">
+      <table>
+        <thead>
+          <tr><th>Товар</th><th>Цена, ₽</th><th>Количество</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="(item, i) in items" v-bind:key="i">
+            <td><input v-model.trim="item.name" v-bind:aria-label="'Товар ' + (i + 1)"></td>
+            <td><input type="number" min="0" step="0.01"
+                       v-model.number="item.price" v-bind:aria-label="'Цена ' + (i + 1)"></td>
+            <td><input type="number" min="0" max="99" step="1"
+                       v-model.number="item.qty" v-on:input="limitQuantity(item)"
+                       v-bind:aria-label="'Количество ' + (i + 1)"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <section class="card summary">
+      <h2>Итоги заказа</h2>
+      <p id="receipt-names">{{ totals.names || 'Корзина пуста' }}</p>
+      <dl>
+        <dt>Сумма</dt><dd id="subtotal">{{ rubles(totals.subtotal) }}</dd>
+        <dt>Скидка ({{ totals.rate }}%)</dt>
+        <dd id="discount">{{ rubles(totals.discount) }}</dd>
+        <dt><strong>К оплате</strong></dt>
+        <dd id="total"><strong>{{ rubles(totals.total) }}</strong></dd>
+      </dl>
+      <label for="delivery" id="delivery-label">
+        {{ totals.remaining ? 'До бесплатной доставки ' + rubles(totals.remaining)
+                            : 'Бесплатная доставка' }}
+      </label>
+      <progress id="delivery" v-bind:value="totals.deliveryProgress"
+                v-bind:max="deliveryThreshold"></progress>
+    </section>
+  </main>
+
+  <script src="vue.js"></script>
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        deliveryThreshold: 300000,
+        items: [
+          { name: 'Кабель USB-C', price: 500, qty: 1 },
+          { name: 'Подставка для ноутбука', price: 1200, qty: 1 },
+          { name: 'Коврик для мыши', price: 350, qty: 1 },
+          { name: 'Салфетки для экрана', price: 150, qty: 1 },
+          { name: 'Органайзер кабелей', price: 400, qty: 1 }
+        ],
+        totals: {}
+      },
+      watch: {
+        items: {
+          deep: true,
+          immediate: true,
+          handler(items) {
+            let subtotal = 0;
+            const names = [];
+            for (const item of items) {
+              const price = Math.round(Math.max(0, Number(item.price) || 0) * 100);
+              subtotal += price * item.qty;
+              if (item.qty > 0) names.push(item.name || 'Без названия');
+            }
+            const rate = subtotal >= 1000000 ? 10 : subtotal >= 500000 ? 5 : 0;
+            const discount = Math.round(subtotal * rate / 100);
+            this.totals = {
+              names: names.join(', '), subtotal, rate, discount,
+              total: subtotal - discount,
+              remaining: Math.max(0, this.deliveryThreshold - subtotal),
+              deliveryProgress: Math.min(subtotal, this.deliveryThreshold)
+            };
+          }
+        }
+      },
+      methods: {
+        limitQuantity(item) {
+          item.qty = Math.max(0, Math.min(99, Math.trunc(Number(item.qty) || 0)));
+        },
+        rubles(kopecks) {
+          return (kopecks / 100).toLocaleString('ru-RU', {
+            style: 'currency', currency: 'RUB'
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>
